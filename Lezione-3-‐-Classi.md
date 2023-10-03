@@ -62,7 +62,7 @@ int main() {
 ```
 ## Struct
 
-Arriviamo infine a **struct**, che come in C permette di definire delle strutture dati. Anche qui notiamo una differenza: in C++ non è necessario usare **typedef** per poter usare la struttura senza ripete la parola chiave **struct**:
+Arriviamo infine a **struct**, che come in C permette di definire delle strutture dati. Anche qui notiamo una differenza: in C++ non è necessario usare **typedef** per poter usare la struttura senza ripetere ogni volta la parola chiave **struct**:
 
 ```cpp
 // typedef non necessario in C++

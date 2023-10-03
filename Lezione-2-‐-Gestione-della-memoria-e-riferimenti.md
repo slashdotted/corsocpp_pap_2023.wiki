@@ -77,7 +77,7 @@ int main() {
   fun(x,y);
 }
 ```
-Nella funzione **fun**, al netto delle eventuali ottimizzazioni fatte dal compilatore, le variabili locali *a* e *b* conterranno delle **copie** dei valori di *x* e *y*. Questa situazione non pone normalmente nessun problema, ma impedisce di implementare funzioni che, ad esempio, scambiano i valori memorizzati in due variabili.
+Nella funzione **fun**, al netto delle eventuali ottimizzazioni fatte dal compilatore, le variabili locali *a* e *b* conterranno delle **copie** dei valori di *x* e *y*. Questa situazione non pone normalmente nessun problema, ma impedisce l'implementazione funzioni che, ad esempio, scambiano i valori memorizzati in due variabili.
 
 Supponiamo perciò di voler implementare una funzione **scambia**:
 ```cpp

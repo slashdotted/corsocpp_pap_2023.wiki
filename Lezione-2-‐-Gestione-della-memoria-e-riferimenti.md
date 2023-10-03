@@ -213,7 +213,7 @@ int main(void) {
 
 Il passaggio per riferimento ha qualche vincolo importante che è bene studiare e ricordare. Abbiamo detto che un riferimento è
 essenzialmente un alias (un altro nome) per una variabile. Cosa succede se cerco di creare un riferimento a qualcosa che non è una variabile?
-Nello specifico, supponiamo di avere al seguente definizione:
+Nello specifico, supponiamo di avere la seguente definizione:
 ```cpp
 
 void fun(int& k) {
@@ -225,14 +225,14 @@ Cosa succede se cerco di chiamare **fun** con un valore intero, per esempio **fu
 direttamente il valore di ritorno ottenuto da un'altra funzione, per esempio **fun(getInt())** ?  Semplicemente il compilatore si rifiuterà
 di compilare il codice, perché non è (normalmente) possibile passare una *r-value* per riferimento.
 
-Cos'è una *r-value*? In parole semplici, le *r-value* sono valori *temporanei* che non esistono dopo che l'espressione ha finito di utilizzarli.
+Ma cos'è una *r-value*? In parole semplici, le *r-value* sono valori *temporanei* che non esistono dopo che l'espressione ha finito di utilizzarli.
 
-Le variabili sono invece *l-value*, perché hanno un nome che permtte di utilizzarle per il resto dello scope. Il termine *l-value* e *r-value* 
+Le variabili sono invece *l-value*, perché hanno un nome che permette di utilizzarle per il resto dello scope. Il termine *l-value* e *r-value* 
 è associato alla posizione che queste espressioni possono avere nell'ambito di un assegnamento: una *l-value* (*l* per *left*) può apparire a sinistra dell'assegnamento,
 mentre una *r-value* (*r* per *right*) può apparire solo a destra dell'assegnamento.
 
-Il compilatore però non è così pignolo come sembra. Il passaggio per riferimento di r-value può avvenire ma solo ad una condizione: il 
-programmatore deve garantire che il valore non verrà modificato dalla funzione. Come fare? Semplice, basta aggiungere **const** alla
+Il compilatore però non è così pignolo come sembra. Il passaggio per riferimento di r-value può avvenire, ma solo ad una condizione: il 
+programmatore deve garantire che il valore non verrà modificato dalla funzione. Come fare? Semplice, basta aggiungere il vincolo **const** al
 tipo del parametro:
 
 ```cpp

@@ -209,3 +209,126 @@ Frazione::Frazione(int num, int den) {
 ```
 Per "spiegare" al compilatore che la definizione del construttore e del metodo **stampa** appartengono al tipo **Frazione** aggiungiamo il "prefisso" **Frazione::** davanti al nome del metodo. Come in Java posso accedere direttamente ai campi della classe o posso usare **this**: ricordate però che in C++ **this** è un puntatore verso l'oggetto, quindi va dereferenziato!
 
+## Implementazione inline
+La separazione tra dichiarazione e implementazione permette di "ottimizzare" il processo di compilazione. Se cambio qualcosa nel file *.cpp* non sarà necessario ricompilare tutti gli "utilizzatori" della classe, ma solo procedere con il link del nuovo file oggetto. In C++ è però ugualmente possibile dichiarare una classe e inserire direttamente l'implementazione nel file *header*:
+
+```cpp
+#ifndef FRACTION_H
+#define FRACTION_H
+#include <iostream>
+
+class FractionInline {
+    double valore; // private!
+private:
+    int numerator;
+    int denominator;
+public:
+    // definizione inline
+    FractionInline(int num, int den) {
+        if (den == 0) {
+            denominator = 1;
+        } else {
+            denominator = den;
+        }
+        numerator = num;
+    }
+    // definizione inline
+    void print() {
+        std::cout << numerator << "/" << this->denominator << '\n';
+    }
+
+    int getNumerator() {
+        return numerator;
+    }
+protected:
+    // ..
+};
+
+#endif // FRAZIONE_H
+```
+
+Cosa cambia? Dal punto di vista dell'utilizzo praticamente nulla, ma dietro le quinte i metodi che sono implementati dentro la struct sono implicitamente **inline**. 
+
+## Struct vs Class
+Per dichiarare una classe possiamo usare indistintamente la parola chiave **struct** oppure **class**. L'unica differenza riguarda il livello di visibilità predefinito, che è **public** per le **struct** e **private** per le **class**.
+
+
+
+## Costruttori e dintorni
+
+Il costruttore ha il compito di inizializzare gli oggetti (le instanze) di una classe. Quando ci troviamo nel *body* del costruttore (tra le graffe) l'oggetto è però già stato inizializzato (anche se i campi *numeratore* e *denominatore* in questo caso non lo sono).
+Possiamo fornire un valore predefinito per inizializzare questi due campi in due modi. Il primo è indicare i valori predefiniti direttamente nella dichiarazione:
+
+```cpp
+// frazione.h
+// (...)
+struct Frazione {
+// (...)
+    int numeratore{0};
+    int denominatore{1}
+// (...)
+};
+```
+
+In alternativa (o in aggiunta, se ho altri campi da inizializazre) posso utilizzare quella che è chiamata *init-list*. La *init-list* va scritta nel **costruttore** nel seguente modo:
+```cpp
+Fraction::Fraction(int num, int den)
+    : numerator{num}, denominator{den == 0 ? 1 : den}  // init-list
+{
+}
+```
+Va perciò separata con il simbolo **:** seguito da una lista, separata da virgole, delle inizializzazioni dei campi dell'oggetto. Ogni campo può essere inizializzato una sola volta. Anche se il *body* del costruttore risulta vuoto è obbligatorio lasciare le parentesi graffe.
+
+## Passare la mano tra un costruttore e l'altro
+Supponiamo di voler permettere la costruzione di una frazione con zero, uno o due parametri. Sappiamo che in C++ è possibile l'overloading, quindi possiamo dichiarare più varianti del metodo costruttore:
+```cpp
+// frazione.h
+// (...)
+struct Frazione {
+// (...)
+   Frazione();
+   Frazione(int num);
+   Frazione(int num, int den);
+// (...)
+};
+```
+Per quanto riguarda l'implementazione vorremmo che i costruttori con zero e un parametro utilizzino il costruttore già esistente.
+Per fare questo è importante evitare un errore comune per chi arriva da Java, ovvero scrivere qualcosa come:
+
+```cpp
+Frazione::Frazione() {
+  Frazione{0,1};
+}
+
+Frazione::Frazione(int num) {
+  Frazione{num,1}; 
+}
+```
+Questo codice in realtà crea un oggetto temporaneo di tipo **Frazione** anziché delegare la costruzione al costruttore esistente.
+La sintassi corretta utilizza la *init-list*:
+```cpp
+Frazione::Frazione() : Frazione{0,1} {
+}
+
+Frazione::Frazione(int num) : Frazione{num,1} {
+}
+```
+
+Dopo la "chiamata" al costruttore **Frazione(int,int)** non è possibile fare nessun altra inizializzazione!
+
+
+## Una soluzione più pulita in C++
+
+La soluzione precedente, che sfrutta l'overloading, è superflua in C++. Possiamo infatti sfruttare la possibilità di assegnare un valore predefinito ai parametri del costruttore e snellire il codice. Per permettere l'istanziazione di una Frazione con zero, uno o due argomenti possiamo infatti scrivere:
+
+```cpp
+// frazione.h
+// (...)
+struct Frazione {
+// (...)
+   Frazione(int num = 0, int den = 0);
+// (...)
+};
+
+
+

@@ -116,7 +116,7 @@ Nota: dal punto di vista semantico, i puntatori sono passati per valore (*x* e *
 
 ## Riferimenti (references): l'alternativa intelligente
 
-In C++, se il nostro scopo è evitare la copia degli argomenti, possiamo utilizzare i riferimenti (*references*) anziche dei puntatori. 
+In C++, se il nostro scopo è evitare la copia degli argomenti, possiamo utilizzare i riferimenti (*references*) anziché dei puntatori. 
 Cos'è un riferimento a una variabile? È semplicemente un altro nome (o alias) per la stessa posizione di memoria.
 Per fare un paragone (o un collegamento) con quanto visto nel corso di ambienti operativi: se un puntatore può essere paragonato a un
 soft-link (perché di fatto contiene l'indirizzo di un'altra posizione in memoria), il riferimento è paragonabile ad un hard-link, ovvero 

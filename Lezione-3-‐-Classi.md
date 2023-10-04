@@ -330,5 +330,37 @@ struct Frazione {
 // (...)
 };
 
+## Il const in fondo al metodo
 
+Consideriamo il seguente esempio di codice che utilizza la classe *Frazione*:
 
+```cpp
+#include "frazione.h"
+
+void mostra(const Frazione& f) {
+  f.stampa();
+}
+
+int main() {
+  Frazione frac{3,4};
+  mostra(frac);
+}
+```
+
+Il codice compila? No, perché?
+Il problema è che la funzione **stampa** non può garantire che il vincolo **const** sia soddisfatto e che lo stato dell'oggetto non venga modificato. Per ovviare al problema, dobbiamo sottoscrivere un *contratto* con il compilatore impegnandoci a non modificare lo stato (i campi) di un oggetto Frazione nel metodo **stampa**. Per farlo, la dichiarazione del metodo va cambiata aggiungendo **const** alla fine. Questo andrebbe fatto per tutti i metodi che NON modificano lo stato dell'oggetto, per esempio i *getters*. Nel nostro caso:
+```cpp
+struct Frazione {
+    (...)
+    void stampa() const ;
+    (...)
+}
+``` 
+Il **const** modifica la signature del metodo, ed è perciò necessario fare la stessa modifica anche nell'implementazione (nel file *.cpp*):
+```cpp
+(...)
+void Frazione::stampa() const {
+   (...)
+}
+```
+In questo modo se proviamo a modificare lo stato (per esempio *numeratore* o *denominatore*) in **stampa** otterremmo un errore da parte del compilatore. Avremo però guadagnato la possibilità di richiamare tale metodo anche quando stiamo utilizzando un oggetto Frazione (o un riferimento a un oggetto) di tipo **const**.

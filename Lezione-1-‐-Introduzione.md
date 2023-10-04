@@ -272,7 +272,7 @@ cout << "int=" << x << " int=" << y << endl;
 ```
 A dipendenza del tipo di argomento il compilatore decide quale versione di **scrivi** richiamare. 
 
-Un'altra caratteristica utile ci C++, che non ritroviamo né in C né in Java, è la possibilità di assegnare dei valori *predefiniti* ai parametri di una funzione. È perciò
+Un'altra caratteristica utile di C++, che non ritroviamo né in C né in Java, è la possibilità di assegnare dei valori *predefiniti* ai parametri di una funzione. È perciò
 possibile scrivere delle funzioni in cui una parte (o tutti) gli argomenti possono essere omessi senza dover ricorrere a un overloading esplicito:
 ```cpp
 int somma(int a, int b=0, int c=0, int d=0) {

@@ -15,7 +15,7 @@ std::string e;
 ```
 **Cosa fa questa linea di codice?** *Dichiara una variabile di tipo std::string che viene inizializzata in modo predefinito*. **Dove sta la variabile e in memoria?** *Sullo stack*. **Quanto occupa?** *sizeof(e)*
 
-Queste nuove risposte potrebbero apparire ovvie o sorprendenti, a dipendenza di quanto forte sia proprio il *background* Java. È importante sottolineare che questa riga di codice, se "tradotta" alla bell'e meglio in Java potrebbe apparire come:
+Queste nuove risposte potrebbero apparire ovvie o sorprendenti, a dipendenza di quanto forte sia il proprio *background* Java. È importante sottolineare che questa riga di codice, se "tradotta" alla bell'e meglio in Java potrebbe apparire come:
 ```java
 String e;
 ```
@@ -36,9 +36,11 @@ int* p1{new int[5]}; // Array
 delete[] p1;
 ```
 
+Come potete vedere è necessario aggiungere le parentesi dopo *delete* per liberare la memoria dell'array (questo per "distruggere" ogni elemento dell'array).
+
 ## Noi amiamo lo stack, e voi?
 
-Se da un lato i programmatore Java amano profondamente lo **heap** (visto l'abbondare di **new** all'interno del codice) ecco che come futuri programmatori C++ inizierete ad amare lo stack. Per quale motivo? L'allocazione sullo stack è molto semplice e non richiede la deallocazione esplicita (gli oggetti sullo stack sono liberati automaticamente quando si esce dallo scope).
+Se da un lato i programmatori Java amano profondamente lo **heap** (visto l'abbondare di **new** all'interno del codice) ecco che come futuri programmatori C++ inizierete ad amare lo stack. Per quale motivo? L'allocazione sullo stack è molto semplice e non richiede la deallocazione esplicita (gli oggetti sullo stack sono liberati automaticamente quando si esce dallo scope).
 
 Per questo motivo, la prima regola per passare (in modo ragionato) dalla programmazione Java a C++ è evitare il più possibile di scrivere codice come:
 ```cpp
@@ -48,16 +50,16 @@ void fun() {
    delete s;
 }
 ```
-ma preferire:
+Notate che la memoria che allochiamo all'inizio della funzione viene liberata alla fine della funzione. In questa situazione è da preferire la seguente soluzione:
 ```cpp
 void fun() {
    std::string r{"ciao mondo"};
    // ...
 }
 ```
-Oltre ad evitarvi la noia di dereferenziare ogni volta il puntatore **s**, il secondo esempio non vi richiede la deallocazione esplicita di **r** (quindi se la funzione **fun** termina prima non rischiate di avere un *memory leak*).
+Oltre ad evitarvi la noia di dereferenziare ogni volta il puntatore **s**, il secondo esempio non vi richiede la deallocazione esplicita di **r** (quindi se la funzione **fun** termina prima del *delete* non rischiate di avere un *memory leak*).
 
-Lo stack è fantastico, ma... sfortunatamente lo spazio a disposize è **limitato**. Se dobbiamo allocare grandi quantità di memoria dobbiamo comunque usare lo **heap** e lasciare sullo stack un semplice **puntatore**. Come in C, attenzione a non perdere il puntatore, altrimenti non riusciremo più a liberare la memoria!
+Lo stack è fantastico, ma... sfortunatamente lo spazio a disposizione è **limitato**. Se dobbiamo allocare grandi quantità di memoria dobbiamo comunque usare lo **heap** e lasciare sullo stack un semplice **puntatore**. Come in C fate attenzione a non "perdere" il puntatore, altrimenti non sarà più possibile liberare la memoria (se non terminando il programma)!
 
 ## Noi puntiamo in alto
 I puntatori non vengono utilizzati solo nell'ambito dell'allocazione dinamica della memoria (sullo heap). Un puntatore memorizza un indirizzo di memoria e può quindi essere utile in tutte le situazioni in cui vogliamo indicare una posizione nella RAM, sia che questa si trovi sullo stack, sia che si trovi sullo heap.

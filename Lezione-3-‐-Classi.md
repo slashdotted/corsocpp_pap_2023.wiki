@@ -401,17 +401,14 @@ struct Frazione {
    explicit Frazione(int num = 0, int den = 0);
 // (...)
 };
-``` 
+```
 
 con questa modifica il codice seguente risulta errato:
-
 
 ```cpp
 Frazione f;
 f = 5; // errore, impossibile assegnare int a Frazione
 ```
-
-
 
 ## Overloading degli operatori
 
@@ -464,7 +461,7 @@ Frazione operator+(Frazione a, const Frazione& b)
 Per poter implementare un operatore come funzione standalone a volte è necessario disporre dei metodi per cambiare lo stato dell'oggetto, oppure, come in questo caso, sfruttiamo un altro operatore già presente.
 Un operatore che può tornare utile e che può essere implementato come funzione standalone è **<<** per i tipi **ostream** (come **cout**):
 
-````cpp
+```cpp
 ostream& operator << (ostream& o, const Frazione& f)
 {
   o << f.getNumeratore() << "/" << f.getDenominatore();
@@ -473,6 +470,11 @@ ostream& operator << (ostream& o, const Frazione& f)
 ```
 
 Con questa definizione possiamo *stampare* a schermo il valore di una frazione.
+```cpp
+Frazione f{3,5};
+cout << f;
+```
+
 La scelta tra l'implementazione **come metodo**  o come **funzione standalone** dipende da diversi fattori. Uno è sicuramente la possibilità o meno di modificare la classe (nel caso precedente non possiamo modificare la classe *ostream*, perciò siamo obbligati a fare l'*overloading* con una funzione standalone). In altri casi, la funzione standalone permette più flessibilità, per esempio di ottenere la proprietà commutativa dell'operatore anche quando sono necessarie delle conversioni:
 
 Per esempio, sappiamo che la somma di frazioni gode della proprietà commutativa, quindi a+b = b+a. Traducendo questo in codice:
@@ -505,8 +507,8 @@ struct Frazione {
 }
 ```
 
-````cpp
-Frazione operator-(const Frazione& b)
+```cpp
+Frazione Frazione::operator-(const Frazione& b)
 {
   Frazione temp = *this;
   return temp += b;

@@ -533,3 +533,26 @@ g = 6-f;
 ````
 
 Se cosideriamo la somma (che abbiamo implementato come funzione standalone) entrambe le varianti saranno compilate, perché entrambi gli operandi possono essere convertiti.
+
+## Operatore di conversione
+
+Se il costruttore di conversione permette di passare da un tipo *arbitrario* al tipo dichiarato dalla classe, ecco che un operatore di conversione permette di fare l'operazione inversa. Se volessi ad esempio permettere la conversione di una *Frazione* in un *double* mi basterebbe dichiarare l'operatore di conversione seguente:
+
+```cpp
+// frazione.h
+// (...)
+struct Frazione {
+// (...)
+operator double () {
+return (double) numeratore / denominatore;
+}
+}
+```
+
+Rendendo il codice seguente perfettamente funzionante:
+
+```cpp
+Frazione k{4,2};
+double t;
+t = k;
+```

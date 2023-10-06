@@ -556,3 +556,4 @@ Frazione k{4,2};
 double t;
 t = k;
 ```
+Gli operatori di conversione possono essere implementati solo come metodi di classe (NON come funzioni standalone).

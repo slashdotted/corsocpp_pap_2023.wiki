@@ -366,6 +366,53 @@ void Frazione::stampa() const {
 ```
 In questo modo se proviamo a modificare lo stato (per esempio *numeratore* o *denominatore*) in **stampa** otterremmo un errore da parte del compilatore. Avremo però guadagnato la possibilità di richiamare tale metodo anche quando stiamo utilizzando un oggetto Frazione (o un riferimento a un oggetto) di tipo **const**.
 
+## Costruttore di conversione
+
+Potrebbe sembrare sorprendente, ma il codice seguente non presenta nessun errore:
+
+```cpp
+Frazione f;
+f = 5;
+```
+Com'è possibile che l'assegnamento di un intero (5) ad una variabile di tipo *Frazione* (f) possa funzionare? Il segreto sta nelle *conversioni automatiche* che il compilatore può fare quando svolge il suo lavoro. Nello specifico, il compilatore trasforma il *5* in una Frazione utilizzando il costruttore che abbiamo dichiarato (quindi viene assegnato il valore *5/1*).
+
+In generale i costruttori che ammettono *un solo parametro* sono automaticamente considerati *costruttori di conversione* e possono essere utilizzati per convertire il tipo del parametro nel tipo della classe.
+
+Quindi nel nostro caso, il costruttore che abbiamo dichiarato, cioè:
+
+```cpp
+// frazione.h
+// (...)
+struct Frazione {
+// (...)
+   Frazione(int num = 0, int den = 0);
+// (...)
+};
+``` 
+
+è considerato un costruttore di *conversione* da **int** a **Frazione**, perché è ammesso il suo utilizzo con un solo argomento di tipo *int*. 
+Se volessimo impedire la conversione automatica con questo costruttore dobbiamo aggiungere la parola chiave **explicit**:
+
+```cpp
+// frazione.h
+// (...)
+struct Frazione {
+// (...)
+   explicit Frazione(int num = 0, int den = 0);
+// (...)
+};
+``` 
+
+con questa modifica il codice seguente risulta errato:
+
+
+```cpp
+Frazione f;
+f = 5; // errore, impossibile assegnare int a Frazione
+```
+
+
+
 ## Overloading degli operatori
 
 In C++ è possibile *sovraccaricare* non solo le funzioni / i metodi ma anche gli operatori. Questa possibilità risulta particolarmente utile quando si implementano dei tipi *matematici*, perché risulta più semplice utilizzarli. Per la classe frazione vogliamo implementare gli operatori per incrementare o decrementare una frazione, cioè **+=** e **-=**. L'*overloading* di questi due operatori è relativamente semplice, ci basta dichiarare (e poi implementare) i seguenti metodi:
@@ -403,3 +450,84 @@ Frazione &Frazione::operator +=(const Frazione &f) {
     return *this;
 }
 ```
+
+## Overloading degli operatori come funzioni *standalone*
+
+Gli operatori possono essere sovraccaricati anche senza modificare la classe (in questo caso Frazione). Possiamo infatti implementare degli operatori come funzioni standalone esterne alla classe. Ad esempio, se volessimo sovraccaricare l'operatore **+** e permettere la somma di due Frazioni possiamo definire:
+
+```cpp
+Frazione operator+(Frazione a, const Frazione& b)
+{
+  return a += b;
+}
+```
+Per poter implementare un operatore come funzione standalone a volte è necessario disporre dei metodi per cambiare lo stato dell'oggetto, oppure, come in questo caso, sfruttiamo un altro operatore già presente.
+Un operatore che può tornare utile e che può essere implementato come funzione standalone è **<<** per i tipi **ostream** (come **cout**):
+
+````cpp
+ostream& operator << (ostream& o, const Frazione& f)
+{
+  o << f.getNumeratore() << "/" << f.getDenominatore();
+  return o;
+}
+```
+
+Con questa definizione possiamo *stampare* a schermo il valore di una frazione.
+La scelta tra l'implementazione **come metodo**  o come **funzione standalone** dipende da diversi fattori. Uno è sicuramente la possibilità o meno di modificare la classe (nel caso precedente non possiamo modificare la classe *ostream*, perciò siamo obbligati a fare l'*overloading* con una funzione standalone). In altri casi, la funzione standalone permette più flessibilità, per esempio di ottenere la proprietà commutativa dell'operatore anche quando sono necessarie delle conversioni:
+
+Per esempio, sappiamo che la somma di frazioni gode della proprietà commutativa, quindi a+b = b+a. Traducendo questo in codice:
+
+```cpp
+Frazione f{3,5};
+Frazione g{2,8};
+```
+
+posso scrivere indistintamente:
+
+```cpp
+f+g;
+```
+oppure 
+
+```cpp
+g+f;
+````
+
+Se però introduco dei tipi che devono essere convertiti potrei avere dei problemi. 
+Consideriamo un'implementazione della sottrazione di frazioni implementata come metodo della classe **Frazione**:
+
+```cpp
+// frazione.h
+// (...)
+struct Frazione {
+// (...)
+    Frazione& operator - (const Frazione& f);
+}
+```
+
+````cpp
+Frazione operator-(const Frazione& b)
+{
+  Frazione temp = *this;
+  return temp += b;
+}
+```
+
+In questo caso il primo operando è per forza **this**, perciò la sottrazione seguente funzionerà correttamente:
+
+
+
+```cpp
+Frazione f{7,9};
+Frazione g;
+g = f-6;
+````
+perché il compilatore converte automaticamente **6** in una *Frazione* per poter effettuare la sottrazione. Mentre il codice seguente non funzionerà:
+
+```cpp
+Frazione f{7,9};
+Frazione g;
+g = 6-f;
+````
+
+Se cosideriamo la somma (che abbiamo implementato come funzione standalone) entrambe le varianti saranno compilate, perché entrambi gli operandi possono essere convertiti.

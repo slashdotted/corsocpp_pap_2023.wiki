@@ -544,7 +544,7 @@ Se il costruttore di conversione permette di passare da un tipo *arbitrario* al 
 struct Frazione {
 // (...)
 operator double () const {
-return (double) numeratore / denominatore;
+  return (double) numeratore / denominatore;
 }
 }
 ```

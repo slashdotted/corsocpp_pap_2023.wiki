@@ -365,3 +365,41 @@ void Frazione::stampa() const {
 }
 ```
 In questo modo se proviamo a modificare lo stato (per esempio *numeratore* o *denominatore*) in **stampa** otterremmo un errore da parte del compilatore. Avremo però guadagnato la possibilità di richiamare tale metodo anche quando stiamo utilizzando un oggetto Frazione (o un riferimento a un oggetto) di tipo **const**.
+
+## Overloading degli operatori
+
+In C++ è possibile *sovraccaricare* non solo le funzioni / i metodi ma anche gli operatori. Questa possibilità risulta particolarmente utile quando si implementano dei tipi *matematici*, perché risulta più semplice utilizzarli. Per la classe frazione vogliamo implementare gli operatori per incrementare o decrementare una frazione, cioè **+=** e **-=**. L'*overloading* di questi due operatori è relativamente semplice, ci basta dichiarare (e poi implementare) i seguenti metodi:
+
+```cpp
+// frazione.h
+// (...)
+struct Frazione {
+// (...)
+    Frazione& operator += (const Frazione& f);
+    Frazione& operator -= (const Frazione& f);
+}
+```
+
+Come indicato, basta aggiungere **operator** davanti all'operatore. I parametri di un operatore dipendono dalla tipologia di operatore. Per quelli indicati l'utilizzo sarà:
+
+```cpp
+Frazione f{3,7};
+Frazione g{2,5};
+f += g;
+g -= f;
+```
+
+Sia **+=** che **-=** sono operatori binari, che *vogliono* due *frazioni*. Il parametro che sta a sinistra dell'operatore è il primo operando, ed è **implicito** nel metodo (corrisponde a **this**), mentre il parametro che sta a destra è quello che passiamo esplicitamente al metodo (parametro **f**). Utilizziamo il passaggio per riferimento per evitare la copia (non necessaria) della frazione da aggiungere o togliere. Il tipo di ritorno è invece il risultato dell'espressione, che tipicamente corrisponde al riferimento all'oggetto che abbiamo incrementato o decrementato. Come per gli altri metodi è possibile optare per un'implementazione inline (nel file *.h*) o separata (nel file *.cpp*).
+
+Riportiamo di seguito l'implementazione dell'operatore **+=**:
+
+```cpp
+Frazione &Frazione::operator +=(const Frazione &f) {
+    int temp_numeratore { f.numeratore *
+                       denominatore };
+    denominatore *= f.denominatore;
+    numeratore *= f.denominatore;
+    numeratore += temp_numeratore;
+    return *this;
+}
+```

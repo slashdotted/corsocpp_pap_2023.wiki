@@ -217,28 +217,28 @@ La separazione tra dichiarazione e implementazione permette di "ottimizzare" il 
 #define FRACTION_H
 #include <iostream>
 
-class FractionInline {
+class FrazioneInline {
     double valore; // private!
 private:
-    int numerator;
-    int denominator;
+    int numeratore;
+    int denominatore;
 public:
     // definizione inline
-    FractionInline(int num, int den) {
+    FrazioneInline(int num, int den) {
         if (den == 0) {
-            denominator = 1;
+            denominatore = 1;
         } else {
-            denominator = den;
+            denominatore = den;
         }
-        numerator = num;
+        numeratore = num;
     }
     // definizione inline
     void print() {
-        std::cout << numerator << "/" << this->denominator << '\n';
+        std::cout << numeratore << "/" << this->denominatore << '\n';
     }
 
-    int getNumerator() {
-        return numerator;
+    int getNumeratore() {
+        return numeratore;
     }
 protected:
     // ..
@@ -272,8 +272,8 @@ struct Frazione {
 
 In alternativa (o in aggiunta, se ho altri campi da inizializazre) posso utilizzare quella che è chiamata *init-list*. La *init-list* va scritta nel **costruttore** nel seguente modo:
 ```cpp
-Fraction::Fraction(int num, int den)
-    : numerator{num}, denominator{den == 0 ? 1 : den}  // init-list
+Frazione::Frazione(int num, int den)
+    : numeratore{num}, denominatore{den == 0 ? 1 : den}  // init-list
 {
 }
 ```
@@ -557,3 +557,62 @@ double t;
 t = k;
 ```
 Gli operatori di conversione possono essere implementati solo come metodi di classe (NON come funzioni standalone).
+
+
+## Operatori unari
+
+Alcuni opeatori possono essere usati  in forma binaria o unaria. Per esempio, l'operatore **-** può essere utilizzato per effettuare una sottrazione o per ottenere un valore negativo. 
+Vediamo come queste due varianti possono essere implementate (in questo caso come funzioni standalone):
+
+```cpp
+// Operatore binario
+Frazione operator-(Frazione a, const Frazione& b)
+{
+  return a -= b;
+}
+
+// Operatore unario
+Frazione operator-(const Frazione& a)
+{
+  return Frazione{ - a.getNumeratore(), a.getDenominatore() };
+}
+```
+Se l'operatore unario fosse implementato come metodo non sarebbe necessario indicare il parametro *a*:
+
+```cpp
+// Operatore unario
+Frazione Frazione::operator-() const
+{
+  return Frazione{ - getNumeratore(), getDenominatore() };
+}
+```
+
+## Prefix, postfix
+
+Alcuni operatori possono essere usati sia in modalità prefix (prima) che postfix (dopo). Ad esempio, l'operatore **++** può essere usato in due modi:
+
+```cpp
+Frazione f{6,7};
+f++; // postfix
+++f; // prefix
+```
+
+Possiamo fare l'*overloading* di questi due operatori nel seguente modo (consideriamo in questo caso l'implementazione tramite funzioni standalone, anche se sarebbe possibile l'implementazione come metodo):
+
+```cpp
+// Prefix
+Frazione& operator++(Frazione& f)
+{
+  return f += 1;
+}
+
+// Postfix
+Frazione operator++(Frazione& f, int)
+{
+  Frazione x{f};
+  f += 1;
+  return x;
+}
+```
+
+Nella variante postfix notiamo la necessità di salvare il valore corrente della frazione prima di fare l'incremento e la presenza di un parametro *fittizio* **int** per distinguere l'implementazione da quella prefix.

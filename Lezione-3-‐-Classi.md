@@ -503,15 +503,15 @@ Consideriamo un'implementazione della sottrazione di frazioni implementata come 
 // (...)
 struct Frazione {
 // (...)
-    Frazione& operator - (const Frazione& f);
+    Frazione operator - (const Frazione& f) const;
 }
 ```
 
 ```cpp
-Frazione Frazione::operator-(const Frazione& b)
+Frazione Frazione::operator-(const Frazione& f) const
 {
   Frazione temp = *this;
-  return temp += b;
+  return temp -= f;
 }
 ```
 
@@ -543,7 +543,7 @@ Se il costruttore di conversione permette di passare da un tipo *arbitrario* al 
 // (...)
 struct Frazione {
 // (...)
-operator double () {
+operator double () const {
 return (double) numeratore / denominatore;
 }
 }

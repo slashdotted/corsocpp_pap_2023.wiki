@@ -69,7 +69,7 @@ Nel costruttore di **Box** abbiamo un'allocazione esplicita di memoria, con **ne
 ```
         +------------------+                                         
         | Box              |                                         
-        |+----------------+|                                         
+        |+----------------+|                        HEAP                    
         | Label*         --------------------+-----------------+     
         ||                ||                 | Label           |     
         |+----------------+|                 |+---------------+|     
@@ -98,12 +98,157 @@ Nel nostro caso il **distruttore** di *Box* dovrà deallocare la memoria allocat
   delete m_label;
 }
 ```
-Il messaggio non è necessario, mentre il **delete** sì.
+Il messaggio non è necessario, mentre il **delete** sì. Il distruttore viene invocato automaticamente quando un oggetto viene distrutto: se l'oggetto è sullo stack il distruttore viene invocato quando si esce dallo scope, se l'oggetto è sullo heap quando si utilizza l'operatore **delete** (per le variabili statiche il distruttore viene invocato prima della fine del programma).
 
 ## Il pattern RAII
 
 Per evitare di dimenticare la deallocazione delle risorse, in C++ vige la seguente *regola*: **Resource Acquisition Is
-Initialization (RAII)**, che può essere tradotto come *l'acquisizione di risorse va fatta durante l'inizializzazione (nel costruttore)* mentre *il rilascio delle risorse va fatto nel distruttore*. 
+Initialization (RAII)**, che può essere tradotto come *l'acquisizione di risorse va fatta durante l'inizializzazione (nel costruttore)* mentre *il rilascio delle risorse va fatto nel distruttore*. Adottare il pattern RAII permette di evitare allocazioni *selvagge* che possono portare a dimenticarsi di deallocare delle risorse (nel caso della memoria, portando a un *memory leak*).
+
+## Copia
+
+L'allocazione esplicita di una risorsa nel costruttore (e deallocazione nel distruttore, secondo il pattern RAII) non risolve completamente il problema quando si gestiscono risorse che stanno *fuori* dall'oggetto. Consideriamo ad esempio cosa succede quando creiamo un oggetto di tipo **Box**...
+
+```cpp
+Box b{"John"};
+```
+In memoria (sullo *stack*) avremo un oggetto di tipo **Box** identificato dalla variabile **b**, mentre sullo *heap* un oggetto di tipo **Label**: 
+
+```
+              STACK
+   b->  +------------------+                                         
+        | Box              |                                         
+        |+----------------+|                       HEAP                    
+        | Label*         --------------------+-----------------+     
+        ||                ||                 | Label           |     
+        |+----------------+|                 |+---------------+|     
+        +------------------+                 ||std::string    ||     
+                                             || "John"        ||     
+                                             |+---------------+|     
+                                             +-----------------+     
+                                                                   
+```
+
+Supponiamo di passare *b* per valore ad una funzione:
+
+```cpp
+
+void foo(Box c) {
+(...)
+}
+(...)
+
+foo(b);
+```
+Il passaggio per valore crea una copia di *b*. La copia viene effettuata copiando i campi di *b* nell'oggetto *c*,
+perciò durante l'esecuzione di **foo** il puntatore all'oggetto **Label** verrà copiato, generando la situazione seguente:
+
+```
+              STACK
+   b->  +------------------+                                         
+        | Box              |                                         
+        |+----------------+|                       HEAP                    
+        | Label*         --------------------+-----------------+     
+        ||                ||              |  | Label           |     
+        |+----------------+|              |  |+---------------+|     
+        +------------------+              |  ||std::string    ||     
+                                          |  || "John"        ||     
+                                          |  |+---------------+|     
+                                          |  +-----------------+   
+                                          |
+   c->  +------------------+              |                         
+        | Box              |              |                           
+        |+----------------+|              |                             
+        | Label*         -----------------|
+        ||                ||                 
+        |+----------------+|                 
+        +------------------+  
+                                                                   
+```
+Quindi **b** e **c** si *condividono* lo stesso oggetto di tipo **Label**. Cosa succede quando **foo** termina? La variabile **c** esce dallo scope e l'oggetto viene distrutto, il distruttore viene richiamato e... l'oggetto **Label** viene deallocato!
+Il nostro **Box** originale (variabile **b**) rimane quindi con un puntatore verso un oggetto che non esiste più: quando anche **b** viene distrutto si produrrà  un tentativo di distruggere nuovamente l'oggetto **Label**, con un errore dovuto al *double free*. 
+
+Un problema dovuto alla copia lo si può incontrare anche nel seguente esempio:
+
+```cpp
+Box b{"John"};
+Box c{"Paul"};
+```
+
+Graficamente la situazione in memoria risulta essere.
+
+```
+
+              STACK
+   b->  +------------------+                                         
+        | Box              |                                         
+        |+----------------+|                       HEAP                    
+        | Label*         --------------------+-----------------+     
+        ||                ||                 | Label           |     
+        |+----------------+|                 |+---------------+|     
+        +------------------+                 ||std::string    ||     
+                                             || "John"        ||     
+                                             |+---------------+|     
+                                             +-----------------+     
+                                                                   
+   c->  +------------------+                                         
+        | Box              |                                         
+        |+----------------+|                                           
+        | Label*         --------------------+-----------------+     
+        ||                ||                 | Label           |     
+        |+----------------+|                 |+---------------+|     
+        +------------------+                 ||std::string    ||     
+                                             || "Paul"        ||     
+                                             |+---------------+|     
+                                             +-----------------+     
+```                               
+
+Immaginiamo di fare il seguente assegnamento
+
+```cpp
+c = b;
+```
+
+Il risultato sarà:
+```
+              STACK
+   b->  +------------------+                                         
+        | Box              |                                         
+        |+----------------+|                       HEAP                    
+        | Label*         --------------------+-----------------+     
+        ||                ||              |  | Label           |     
+        |+----------------+|              |  |+---------------+|     
+        +------------------+              |  ||std::string    ||     
+                                          |  || "John"        ||     
+                                          |  |+---------------+|     
+                                          |  +-----------------+   
+                                          |
+   c->  +------------------+              |                         
+        | Box              |              |                           
+        |+----------------+|              |                             
+        | Label*         -----------------|
+        ||                ||                 
+        |+----------------+|                 
+        +------------------+ 
+
+                                              
+                                             +-----------------+     
+                                             | Label           |     
+                                             |+---------------+|     
+                                             ||std::string    ||     
+                                             || "Paul"        ||     
+                                             |+---------------+|     
+                                             +-----------------+   
+```
+Quindi non solo **b** e **c** condividono lo stesso **Label**, ma l'oggetto **Label** originariamente collegato a **c** è rimasto allocato ma senza nessuna possibilità di deallocazione (**LEAK**!)
+
+## Costruttore di copia e operatore di assegnamento di copia
+
+(TBC)
+
+## La regola dei tre
+
+(TBC)
 
 
 

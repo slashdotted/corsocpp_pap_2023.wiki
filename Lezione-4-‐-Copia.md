@@ -244,11 +244,45 @@ Quindi non solo **b** e **c** condividono lo stesso **Label**, ma l'oggetto **La
 
 ## Costruttore di copia e operatore di assegnamento di copia
 
-(TBC)
+Per gestire la prima situazione (passaggio per valore) dobbiamo *spiegare* al compilatore come copiare gli oggetti di una classe. Per *default* infatti il compilatore crea delle copie con una logica predefinita che non è adatta alla situazione. Per fare ciò dobbiamo definire (fare un overload di) un **costruttore di copia** (ovvero un costruttore per costruire delle copie). Il **costruttore di copia** ha la seguente *signature*:
+
+```cpp
+ClassName(const ClassName& other);
+```
+
+Come un qualsiasi altro costruttore prende il nome dalla classe, ma come parametro abbiamo un riferimento ad un alto oggetto dello stesso tipo. Il passaggio per riferimento è importante, perché un eventuale passaggio per valore produrrebbe una richiesta *ricorsiva* per la creazione di una copia. 
+
+
+Il costruttore di copia deve indicare come copiare i campi della classe. Nel nostro caso il costruttore di copia di **Box** sarà:
+
+```cpp
+Box(const Box& o)
+: m_label{new Label{*o.m_label}} {
+}
+```
+Quindi il costruttore di copia crea una nuova etichetta copiando la stringa dall'etichetta dell'oggetto **Box** di origine.
+
+Come visto in precedenza non è solo il passaggio per valore a generare dei problemi. Anche l'assegnamento può portare ad avere due oggetti che condividono la stessa allocazione (e un'allocazione persa). Per risolvere questo problema dobbiamo anche fare l'overloading dell'**operatore di assegnamento di copia**, che ha la seguente *signature*:
+
+```cpp
+ClassName& operator=(const ClassName& other);
+```
+
+Come per il costruttore, il parametro (che è il valore che starà a destra dell'operatore *=*) è di tipo *riferimento costante a un oggetto dello stesso tipo*. Rispetto al costruttore di copia, per l'implementazione dobbiamo considerare il fatto che l'oggetto di *destinazione* (quello a sinistra dell'uguale, che possiamo referenziare con il puntatore *this*) è già stato costruito. Per la classe **Box** l'operatore può essere definito come:
+
+```cpp
+Box& operator=(const Box& o) {
+  *m_label = *o.m_label;
+  return *this;
+}
+```
+Come si può vedere, il valore dell'oggetto **Label** viene semplicemente riassegnato (non c'è nessuna allocazione/ri-allocazione). Questa soluzione presuppone che gli oggetti di tipo **Label** siano in grado di gestire correttamente la loro copia.
 
 ## La regola dei tre
 
-(TBC)
+L'introduzione del **costruttore di copia** e dell'**operatore di assegnamento di copia** si è resa necessaria perché **Box** *gestisce* una risorsa esterna (di tipo *Label*) allocata esplicitamente sullo *heap*. Questo in origine ci aveva portato alla necessità di implementare un **distruttore**. Il problema di *deallocare* correttamente le risorse allocate nel costruttore (tramite un distruttore) e il problema della copia sono perciò legati tra di loro, tanto da portarci a una regola importante in C++ chiamata *regola dei tre*. 
+
+La **regola dei tre** ci dice che se abbiamo bisogno di (ri-)definire uno tra i seguenti metodi, **distruttore**, **costruttore di copia**, **operatore di assegnamento di copia**, allora dobbiamo (ri-)definirli tutti e tre.
 
 
 

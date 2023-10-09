@@ -55,11 +55,10 @@ private:
 };
 
 class Box {
-  public:
+public:
   Box(string e) : m_label{new Label{e}} {
     cout << "Creating Box" << endl;
   }
-};
 private:
   Label *m_label;
 };
@@ -284,5 +283,40 @@ L'introduzione del **costruttore di copia** e dell'**operatore di assegnamento d
 
 La **regola dei tre** ci dice che se abbiamo bisogno di (ri-)definire uno tra i seguenti metodi, **distruttore**, **costruttore di copia**, **operatore di assegnamento di copia**, allora dobbiamo (ri-)definirli tutti e tre.
 
+## Membri static
 
+I campi di una classe sono normalmente associate alle singole istanze. È però possibile dichiarare dei campi condivisi tra tutte le instanze di una classe, attraverso la parola chiave **static**. Supponiamo di voler contare il numero di istanze di **Box**. Per questo dichiariamo un campo **static** chiamato *istanze* e un metodo **static** per leggere questo valore:
 
+```cpp
+class Box {
+public:
+  Box(string e) : m_label{new Label{e}} {
+    ++istanze;
+  }
+  Box(const Box& o) : m_label{new Label{*o.m_label}} {
+    ++istanze;
+  }
+  ~Box() {
+    --istanze;
+    delete m_label;
+  }
+  Box& operator=(const Box& o) {
+    *m_label = *o.m_label;
+    return *this;
+  }
+  static int getIstanze() {
+    return istanze;
+  }
+private:
+  Label *m_label;
+  static int istanze;
+};
+
+```
+Se compiliamo questo codice ci accorgeremo che qualcosa non funziona. Questo perché la dichiarazione di un campo *static* non è sufficiente. Infatti in C++ oltre alla dichiarazione dobbiamo fornire anche uno *storage* per questa variabile (dove la variabile esiste in memoria). Chiaramente *istanze* non può essere messa dentro ogni oggetto **Box** (visto che deve essere lo stesso intero per ogni istanza). La soluzione implica perciò l'inizializzazione di una *variabile globale*, per esempio in un file *Box.cpp*:
+
+```cpp
+// una sola volta, in qualche file .cpp, per esempio Box.cpp
+int Box::instanze = 0;
+```
+Questa forma di inizializzazione va fatta per ogni campo *static*. Come si vede nell'esempio, per questa inizializzazione non importa se il campo è *private*.

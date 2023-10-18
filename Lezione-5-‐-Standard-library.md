@@ -214,7 +214,7 @@ Le istanze di **shared_ptr** possono essere passate per valore. Ci sono anche de
 ```cpp
 std::shared_ptr<double> p{new double{3.14}};
 p.use_count();
-``
+```
 
 ## Eccezioni
 

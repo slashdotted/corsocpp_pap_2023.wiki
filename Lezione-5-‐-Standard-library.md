@@ -201,7 +201,45 @@ Quando il contenitore **v** viene distrutto gli oggetti, di tipo **unique_ptr**,
 
 La classe **unique_ptr** mette a disposizione anche altri metodi, tra cui **get** (per otterere il puntatore all'interno dello smart pointer) e **release** (per togliere il puntatore dallo smart pointer).
 
-
 ### shared_ptr
+La classe **shared_ptr** implementa uno smart pointer che può essere condiviso (copiato). Al suo interno un contatore tiene traccia delle copie che vengono fatte: la costruzione di una copia incrementa il contatore, mentre la distruzione di una copia decrementa il contatore. Quando il contatore torna a zero significa che la memoria associata con il puntatore gestito dallo smart pointer può essere rilasciata.
+
+```cpp
+ std::shared_ptr<double> p{new double{3.14}};
+ std::shared_ptr<int> p2{new int{44}};
+ auto p3{std::make_shared<int>(85)};
+```
+Le istanze di **shared_ptr** possono essere passate per valore. Ci sono anche dei metodi per *leggere* il valore del contatore:
+
+```cpp
+std::shared_ptr<double> p{new double{3.14}};
+p.use_count();
+``
 
 ## Eccezioni
+
+Come in Java, anche in C++ è possibile *lanciare* eccezioni. Le principali differenze rispetto a Java sono: è possibile *lanciare* qualsiasi cosa (anche un semplice *int*) e **NON** esiste *finally*. 
+Le eccezioni sono lanciate con **throw**, e possono essere catturate in un blocco **try** **catch**:
+
+```cpp
+ try {
+        Foo s{"Computer"};
+        //auto x{new Foo{"Casa"}};
+        auto x{std::make_unique<Foo>("Casa")};
+        throw "Houston abbiamo un problema";
+        //delete x;
+    } catch(const char* e) {
+        std::cout << "Eccezione: " << e << '\n';
+        throw; // Rilancio eccezione
+    } catch(int e) {
+        std::cout << "Eccezione: " << e << '\n';
+    } catch(...) { // Tutti gli altri tipi
+        std::cout << "Eccezione: " << '\n';
+        throw; // Rilancio eccezione
+    }
+```
+
+Per il **catch** è necessario indicare il tipo di eccezione che intendiamo catturare. Se mettiamo **...** possiamo catturare tutte le eccezioni. In un blocco **catch** possiamo rilanciare l'eccezione con **throw**: se un'eccezione non viene catturata *risale* nello stack delle chiamate e se neanche nel *main* viene catturata il programma termina. Il fatto che le eccezioni interrompino l'esecuzione del programma rende necessaria un'attenta gestione delle risorse allocate dinamicamente: nell'esempio precedente la memoria associata al puntatore **x** viene rilasciata correttamente (con **delete x**) solo se non viene lanciata l'eccezione (in questo caso è palese che un'eccezione di tipo **const char* ** viene rilasciata, quindi il delete non viene mai eseguito). 
+Fortunatamente, quando lancio un'eccezione, le variabili sullo stack vengono comunque liberate: nell'esempio, l'uso di uno smart pointer risolve il problema.
+
+Nella libreria standard ci sono delle eccezioni predefinite che derivano da **std::exception** (ad esempio **std::out_of_range**), ma come detto prima non è necessario utilizzarle perché qualsiasi tipo può essere utilizzato.

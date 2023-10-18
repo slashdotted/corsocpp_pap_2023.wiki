@@ -139,12 +139,41 @@ Infine per rimuovere un elemento (chiave) utilizzo il metodo **erase**:
     mappa.erase("Scuola");
 ```
 
-
-
-```
-
 ## Puntatori intelligenti
 
+La gestione della memoria allocata dinamicamente (con **new** e **delete**) può risultare difficile. A volte non è chiaro chi e quando debba rilasciare la memoria allocata. Consideriamo l'esempio seguente:
 
+```cpp
+    std::vector<int*> v;
+    int *a{new int{56}};
+
+    v.push_back(a);
+    v.push_back(new int{9});
+
+    delete a;
+``` 
+Chi rilascia la memoria allocata per l'intero *9* ? Purtroppo nessuno. Quando il contenitore **v** esce dallo scope l'oggetto (di tipo **vector**) viene distrutto e perdiamo qualsiasi riferimento alle allocazioni (legate ai puntatori inseriti nel contenitore) fatte sullo heap. Per quanto riguarda la variable *a* fortunatamente abbiamo la possibilità di deallocare la memoria, ma per l'altra allocazione è più complicato. Una soluzione potrebbe essere quella di deallocare esplicitamente il contenuto del contenitore, ma bisogna fare attenzione a non deallocare ulteriormente gli elementi:
+
+```cpp
+ std::vector<int*> v;
+    int *a{new int{56}};
+
+    v.push_back(a);
+    v.push_back(new int{9});
+    // Libera la memoria di tutti gli elementi
+    for(auto& p : v) {
+        delete p;
+    }
+
+    v.clear();
+    // Questo delete va tolgo, altrimenti produco un errore
+    // causato da una doppia deallocazione (double free)
+    //delete a;
+```
+
+
+### unique_ptr
+
+### shared_ptr
 
 ## Eccezioni

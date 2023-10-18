@@ -170,9 +170,37 @@ Chi rilascia la memoria allocata per l'intero *9* ? Purtroppo nessuno. Quando il
     // causato da una doppia deallocazione (double free)
     //delete a;
 ```
-
-
 ### unique_ptr
+Il primo tipo di *smart pointer* che consideriamo è **unique_ptr**, definito nel namespace **std** e dichiarato nel file header **memory**. Uno smart pointer fa da *wrapper* intorno a un puntatore: quando lo smart pointer viene distrutto procede con il **delete** del puntatore.
+
+```cpp
+ std::unique_ptr<double> p{new double{3.14}};
+ std::unique_ptr<int> p2{new int{33}};
+ auto p3{std::make_unique<int>(5)};
+```
+Tutti questi smart pointer *rilasciano* la memoria dei puntatori che hanno *in gestione* quando vengono a loro volta distrutti. Gli smart pointer risiedono normalmente sullo stack o all'interno di altri oggetti, permettendo al programmatore di semplificare la gestione della memoria. Una limitazione di **unique_ptr** è l'impossibilità di creare copie (per questo si chiama *unique*): per ogni allocazione c'è perciò solo un oggetto *unique_ptr* responsabile (che detiene l'*ownership*). Il passaggio per valore o l'assegnamento di una copia non sono perciò permessi:
+
+```cpp
+void fun(std::unique_ptr<int> x) {
+}
+...
+std::unique_ptr<int> p{new int{33}};
+std::unique_ptr<int> p2{new int{33}};
+fun(p); // ERRORE
+p2 = p; // ERRORE
+```
+
+L'*ownership* può però essere *spostata*, attraveso la funzione **std::move**. Per esempio, per mettere uno smart pointer di tipo **unique_ptr** in un vector possiamo fare:
+
+```cpp
+    std::unique_ptr<int> p{new int{33}};
+    std::vector<std::unique_ptr<int>> v;
+    v.push_back(std::move(p)); // trasferisco l'ownership di p
+```
+Quando il contenitore **v** viene distrutto gli oggetti, di tipo **unique_ptr**, al suo interno verranno distrutti, e a loro volta le allocazioni di memoria sullo heap verranno rilasciate.
+
+La classe **unique_ptr** mette a disposizione anche altri metodi, tra cui **get** (per otterere il puntatore all'interno dello smart pointer) e **release** (per togliere il puntatore dallo smart pointer).
+
 
 ### shared_ptr
 

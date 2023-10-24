@@ -264,5 +264,53 @@ Una situazione simile avviene se tentiamo di assegnare un oggetto di tipo **Lect
 ```cpp
  giacomo = giovanni;
 ```
+# Polimorfismo e binding 
 
-# Binding 
+Se proviamo ad utilizzare gli oggetti delle classi appena create ci accorgiamo che il comportamento è leggermente diverso rispetto a quanto ci si aspetterebbe se il programma fosse scritto in Java. Ad esempio, se *chiediamo* delle informazioni ad *aldo*:
+
+```cpp
+    std::cout << "Aldo: " << &aldo << ","  << aldo.name() << "," << aldo.institute()
+        << "," << aldo.employeenr() << "," << aldo.researcharea()
+              << "," << aldo.classname() << std::endl;
+```
+
+Otteniamo delle informazioni corrette. Mentre se *passiamo* da un riferimento (o un puntatore) del tipo della classe base (**Employee**) ci accorgiamo che il metodo **classname** ritorna **Employee** anziché **Researcher**:
+
+
+```cpp
+       std::cout << "Aldo (attraverso Employee&): " << &a << ","  << a.name() << "," << a.institute()
+              << "," << a.employeenr() << "," << a.classname() << std::endl;
+
+    Employee* aptr{&aldo};
+
+    std::cout << "Aldo (attraverso Employee*): " << aptr << ","  << aptr->name()
+              << "," << aptr->institute()
+              << "," << aptr->employeenr() << "," << aptr->classname() << std::endl;
+```
+
+Il motivo è legato al **binding**, ovvero al *collegamento* tra la chiamata di un metodo/funzione e il codice che effettivamente implementa tale metodo o funzione. Per *default* in C++ il binding è **statico**, cioè fatto durante la compilazione. Nell'esempio precedente, le informazioni a disposizione del compilatore dicono cohe *a* e **aptr** sono un riferimento, rispettivamente un puntatore, a un oggetto di tipo **Employee**, perciò il metodo che viene richiamato con **classname** è quello di **Employee**. 
+
+Il binding statico non permette il **polimorfismo**, ma risulta più efficiente perché non richiede *lavoro aggiuntivo* durante l'esecuzione. Per utilizzare il binding **dinamico** e quindi il **polimorfismo** è necessario aggiungere una parola chiave (**virtual**) alla dichiarazione del metodo:
+
+```cpp
+class Employee
+{
+(...)
+    virtual std::string classname() const;
+(...)
+};
+```
+
+Un metodo **virtual** (o polimorfico) viene risolto solo a runtime, grazie a una tabella di indirezione chiamata **vtable** che viene creata e gestita dal compilatore per tutte le classi con almeno un metodo polimorfico. Un metodo può diventare polimorfico solo a partire da un certo livello della gerarchia di derivazione, anche se è più tipico che un metodo venga dichiarato dall'inizio (quando viene dichiarato per la prima volta).
+
+Per i metodi **virtual** è possible fare l'**override** nelle classi derivate. Per sottolineare che si tratta di un **override** è possibile utilizzare la parola chiave corrispondente, per esempio:
+
+```cpp
+class Lecturer : public Employee
+{
+(...)
+    std::string classname() const override;
+(...)
+};
+```
+L'utilizzo di questa parola chiave non è obbligatorio, ma permette di rilevare situazioni in cui quello che abbiamo dichiarato come override non lo è più (per esempio, se tolgo la parola chiave **virtual** dal metodo rendendolo non più polimorfico).

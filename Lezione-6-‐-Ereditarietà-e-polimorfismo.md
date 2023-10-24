@@ -314,3 +314,13 @@ class Lecturer : public Employee
 };
 ```
 L'utilizzo di questa parola chiave non è obbligatorio, ma permette di rilevare situazioni in cui quello che abbiamo dichiarato come override non lo è più (per esempio, se tolgo la parola chiave **virtual** dal metodo rendendolo non più polimorfico). Questo utilizzo è simile a quello dell'annotation **@override** di Java.
+
+# Classi astratte
+
+Una classe è astratta quando non è presente l'implementazione di uno o più metodi. Non è possibile istanziare una classe astratta. Per dichiarare una classe come astratta in C++ è sufficiente definire dei metodi detti **pure virtual**, ovvero metodi polimorfici che non hanno un'implementazione. Per dichiarare un metodo come **pure virtual** dobbiamo aggiungere **virtual** e sostituire l'implementazione con **= 0**:
+
+```cpp
+// nella dichiarazione della classe (file .h)
+virtual string name() const = 0;
+```
+Le classi derivate dovranno implementare obbligatoriamente i metodi pure virtual (pena non essere considerate classi concrete e non essere perciò istanziabili). Se una classe astratta contiene solo metodi **pure virtual** può essere paragonata a un'interfaccia di Java.

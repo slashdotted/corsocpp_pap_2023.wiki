@@ -313,4 +313,4 @@ class Lecturer : public Employee
 (...)
 };
 ```
-L'utilizzo di questa parola chiave non è obbligatorio, ma permette di rilevare situazioni in cui quello che abbiamo dichiarato come override non lo è più (per esempio, se tolgo la parola chiave **virtual** dal metodo rendendolo non più polimorfico).
+L'utilizzo di questa parola chiave non è obbligatorio, ma permette di rilevare situazioni in cui quello che abbiamo dichiarato come override non lo è più (per esempio, se tolgo la parola chiave **virtual** dal metodo rendendolo non più polimorfico). Questo utilizzo è simile a quello dell'annotation **@override** di Java.

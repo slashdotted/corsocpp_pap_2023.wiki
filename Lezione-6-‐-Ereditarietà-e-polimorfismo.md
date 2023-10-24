@@ -233,6 +233,36 @@ Lecturer::Lecturer(string name, string institute, int nr,
 ```
 Durante la costruzione tutte vengono create delle istanze della classe base (**Employee**) e solo dopo viene eseguito il costruttore di **Lecturer**. Viceversa, in fase di distruzione, avviene prima di tutto l'esecuzione del distruttore di **Lecturer** e solo successivamente quella del distruttore di **Employee**.
 
+## Esempi di utilizzo
 
+Supponiamo di utilizzare le classi appena create come segue:
+
+```cpp
+    Researcher aldo{"Aldo", "ISIN", 123, "Programming Languages"};
+    Lecturer giovanni{"Giovanni", "ISEA", 456, "Electronics", "Signal Processing"};
+    Employee giacomo{"Giacomo", "DTI", 789};
+```
+
+Supponiamo inoltre di creare le seguenti funzioni
+
+```cpp
+void foo(const Employee& e) {
+}
+
+void foo(Employee* e) {
+}
+
+void bar(Employee e) {
+}
+```
+
+Cosa succede se chiamo **foo** con un oggetto di tipo **Lecturer** o **Researcher** o con un puntatore a un **Lecturer** o un **Researcher**? Niente di speciale: nella funzione **foo** avremo accesso solo alla parte *iniziale* dell'oggetto, visto che si tratta di un **Employee** a tutti gli effetti. 
+Diverso è invece il caso della funzione **bar**: se passiamo un oggetto di una classe derivata (**Lecturer** o **Researcher**) abbiamo un problema. Il passaggio per valore ci obbligherebbe a fare una copia, ma purtroppo non possiamo copiare l'intero oggetto, perché la *destinazione* è grande solo quanto **Employee**. Avviene perciò quello che è chiamato *slicing*: solo la parte **Employee** viene copiata per permettere il passaggio per valore.
+
+Una situazione simile avviene se tentiamo di assegnare un oggetto di tipo **Lecturer** o **Researcher** ad un oggetto di tipo **Employee**:
+
+```cpp
+ giacomo = giovanni;
+```
 
 # Binding 

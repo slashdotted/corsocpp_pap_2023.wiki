@@ -60,27 +60,32 @@ using std::cout;
 using std::endl;
 using std::string;
 
-Lecturer::Lecturer(string name, string institute, int nr, string studies, string course)
-    : m_studies{studies}
-    , m_course{course}
+Employee::Employee(string name, string institute, int nr)
+    : m_name{name}
+    , m_institute{institute}
+    , m_employeenr{nr}
 {
-    cout << "Costructing Lecturer" << endl;
+    cout << "Constructing Employee" << endl;
 }
-Lecturer::~Lecturer()
+Employee::~Employee()
 {
-    cout << "Destroying Lecturer" << endl;
+    cout << "Destroying Employee" << endl;
 }
-string Lecturer::studies() const
+string Employee::name() const
 {
-    return m_studies;
+    return m_name;
 }
-string Lecturer::course() const
+string Employee::institute() const
 {
-    return m_course;
+    return m_institute;
 }
-string Lecturer::classname() const
+int Employee::employeenr() const
 {
-    return "Lecturer";
+    return m_employeenr;
+}
+string Employee::classname() const
+{
+    return "Employee";
 }
 ```
 

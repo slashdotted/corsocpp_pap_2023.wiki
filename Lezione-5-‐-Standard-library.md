@@ -243,3 +243,14 @@ Per il **catch** è necessario indicare il tipo di eccezione che intendiamo catt
 Fortunatamente, quando lancio un'eccezione, le variabili sullo stack vengono comunque liberate: nell'esempio, l'uso di uno smart pointer risolve il problema.
 
 Nella libreria standard ci sono delle eccezioni predefinite che derivano da **std::exception** (ad esempio **std::out_of_range**), ma come detto prima non è necessario utilizzarle perché qualsiasi tipo può essere utilizzato.
+
+## noexcept
+
+Attraverso il suffisso *noexcept* è possibile dichiarare che una funzione o un metodo non possono lanciare delle eccezioni. Il modificatore *noexcept* permette al compilatore di effettuare delle ottimizzazioni sapendo che non è possibile che un'eccezione *esca* dal quella parte di codice. Per esempio:
+
+```cpp
+void esempio() noexcept {
+    throw "Houston abbiamo un problema";
+}
+```
+Visto che dalla funzione **esempio** non possono essere lanciate delle eccezioni, e la funzione stessa non gestisce l'eccezione che viene lanciata, il programma verrà terminato.

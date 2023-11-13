@@ -115,3 +115,57 @@ public:
     }
 };
 ``
+In questo modo tutte le definizioni di **f** verranno rese visibili e disponibili nella classe **Derived**.
+
+# Default
+Attraverso la parola chiave **default** è possibile richiedere al compilatore l'implementazione predefinita di un metodo (per esempio, il costruttore). Consideriamo il caso di una classe che dichiara un costruttore di copia:
+
+```cpp
+struct Foo {
+  Foo(const Foo& x) { ... }
+};
+```
+Il costruttore di copia rende impossibile l'istanziazione della classe attraverso il costruttore di default. Possiamo però *ripristinarlo* attraverso una dichiarazione che richiede l'implementazione di *default*:
+```cpp
+struct Foo {
+  Foo(const Foo& x) { ... }
+  Foo() = default;
+};
+```
+
+# Delete
+Attraverso la parola chiave *delete* è possibile impedire l'utilizzo di un metodo. Supponiamo ad esempio di voler impedire la copia di un oggetto. Possiamo dichiarare l'operatore di assegnamentdo di copia e il costruttore di copia come *deleted*:
+```cpp
+struct Foo {
+  Foo(const Foo&) = delete;
+  Foo& operator=(const Foo&) = delete;
+};
+```
+
+# Final
+Con la parola chiave *final* possiamo impedire la derivazione di una classe o l'override di un metodo. Per impedire che una classe possa essere derivata / specializzata mettiamo la parola chiave **final** dopo la dichiarazione:
+```cpp
+class Base final
+{
+};
+```
+Per impedire che si possa fare l'override di un metodo polimorfico, mettiamo **final** in fondo alla dichiarazione:
+```cpp
+class Base
+{
+public:
+    virtual void f() const {}
+};
+
+class Derived : public Base
+{
+public:
+    void f() const final override {}
+};
+
+class Derived2 : public Derived
+{
+public:
+    void f() const override {} // ERRORE!
+};
+```

@@ -114,7 +114,7 @@ public:
         cout << "Derived::f(int x)" << endl;
     }
 };
-``
+```
 In questo modo tutte le definizioni di **f** verranno rese visibili e disponibili nella classe **Derived**.
 
 # Default

@@ -226,5 +226,50 @@ Infine, **static_cast** non può fare un *downcast* attraversando una derivazion
 ```
 
 ## dynamic_cast
+Il **dynamic_cast** è una conversione fatta sulla base di informazioni disponibili a **runtime**. Per funzionare il valore di partenza deve essere un puntatore o un riferimento a un tipo **polimorfico** (un'istanza di una classe che contiene almeno un metodo *virtual*). Rispetto a *static_cast*, il **dynamic_cast** non permette la conversione di valori.
+
+L'upcast di riferimenti o puntatori è possibile:
+```cpp
+    // upcast
+    // Lecturer ada_lecturer = dynamic_cast<Lecturer>(ada); // cast di un valore non permesso
+    Lecturer ada_lecturer2 = ada; // cast di un valore
+    // upcast
+    Lecturer& ref_ada_lecturer = dynamic_cast<Lecturer&>(ada); // cast di riferimento
+    Lecturer* ptr_ada_lecturer = &ada; // cast di un puntatore
+```
+I downcast sono sempre verificati a runtime:
+```cpp
+    // downcast
+    LecturerResearcher& ref_ada = dynamic_cast<LecturerResearcher&>(ref_ada_lecturer);
+    LecturerResearcher* ptr_ada = dynamic_cast<LecturerResearcher*>(ptr_ada_lecturer);
+```
+Questa verifica mi permette delle conversioni (purché valide) che *static_cast* impedice:
+```cpp
+    // cast tra rami (che static_cast mi impedisce di fare)
+    Researcher& ref_ada_researcher = dynamic_cast<Researcher&>(ref_ada_lecturer);
+    std::cout << "ref_ada_researcher.researcharea():"  << ref_ada_researcher.researcharea() << '\n';
+    Researcher* ptr_ada_researcher = dynamic_cast<Researcher*>(ptr_ada_lecturer);
+    std::cout << "ptr_ada_researcher->researcharea():"  << ptr_ada_researcher->researcharea() << '\n';
+```
+
+Per segnalare un cast non valido, **dynamic_cast** ritorna **nullptr** nel caso di un puntatore, o lancia un'eccezione (di tipo **std::bad_cast**) nel caso di riferimenti:
+```cpp
+    // cast non validi
+    try {
+        LecturerResearcher& ref_lr_giovanni = dynamic_cast<LecturerResearcher&>(giovanni);
+    } catch (...) {
+        std::cout << "Cast non valido\n";
+    }
+    LecturerResearcher* prt_lr_giovanni = dynamic_cast<LecturerResearcher*>(&giovanni);
+    std::cout << "prt_lr_giovanni=" << prt_lr_giovanni << '\n';
+```
+Infine, con **dynamic_cast** posso tranquillamente fare un downcast attraverso una derivazione *virtual*:
+```cpp
+    // Upcast da researcher a employee
+    Employee* aldo_empl = dynamic_cast<Employee*>(&aldo);
+    // Il downcast attraverso una derivazione virtual è possibile
+    Researcher* aldo_research = dynamic_cast<Researcher*>(aldo_empl);
+```
+
 
 ## const_cast

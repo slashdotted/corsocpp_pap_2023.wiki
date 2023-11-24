@@ -273,3 +273,78 @@ Infine, con **dynamic_cast** posso tranquillamente fare un downcast attraverso u
 
 
 ## const_cast
+Il **const_cast** è l'unica tipologia di conversione che permette di rimuovere **const**. Per capirne l'utilizzo consideriamo la seguente situazione...
+Abbiamo una classe **Calcolatore** che definisce un metodo per calcolare il fattoriale di un numero (metodo chiamato **fattoriale**):
+```cpp
+struct Calcolatore {
+  unsigned long  fattoriale(unsigned long  n) const {
+     unsigned long  r = 1;
+     for(unsigned long  i=n;i>1;--i) {
+          r = r*i;
+     }
+     return r;
+  }
+};
+```
+Il metodo **fattoriale** è dichiarato come **const** perché non modifica lo stato dell'oggetto. La classe **Calcolatore** viene utilizzata in altre parti del programma, ad esempio:
+```cpp
+#include <iostream>
+
+// qui va la definizione di Calcolatore
+
+void foo(const Calcolatore& c, unsigned long  v) {
+  std::cout << "Fattoriale di " << v << ": " << c.fattoriale(v) << std::endl;
+}
+
+int main() {
+  Calcolatore c;
+  foo(c, 15);
+  foo(c, 12);
+  foo(c, 15);
+}
+```
+Nell'esempio, il fattoriale di 15 viene calcolato due volte: per rendere più efficiente la nostra implementazione vogliamo memorizzare il valori calcolati in precedenza (una tecnica chiamata *memoizzazione*). Aggiungiamo perciò un contenitore alla classe **Calcolatore** per memorizzare i valori:
+
+```cpp
+#include <map>
+(...)
+struct Calcolatore {
+  unsigned long  fattoriale(unsigned long  n) const {
+    if (cache.count(n)) {
+        return cache.at(n);
+    } else {
+     unsigned long  r = 1;
+     for(unsigned long  i=n;i>1;--i) {
+          r = r*i;
+     }
+     cache[n] = r;
+     return r;
+    }
+  }
+  private:
+  std::map<unsigned long ,unsigned long > cache;
+};
+```
+Purtroppo il nostro codice non compila più, perché per poter memorizzare un valore in **cache** dovremmo rimuovere **const** dal metodo **fattoriale** (questo perché **const** si estende anche agli oggetti che compongono **Calcolatore**). Se lo facessimo, non sarebbe più possibile usare **fattoriale** dalla funzione **foo**, perché verrebbe violato il **const** imposto al parametro **c**. 
+Per risolvere il problema possiamo usare **const_cast**: nel metodo **fattoriale** prima di salvare il valore nella cache otteniamo un puntatore **non const** all'istanza corrente. In questo modo possiamo accedere ai campi senza il vincolo **const**:
+
+```cpp
+struct Calcolatore {
+  unsigned long  fattoriale(unsigned long  n) const {
+    if (cache.count(n)) {
+        return cache.at(n);
+    } else {
+     unsigned long  r = 1;
+     for(unsigned long  i=n;i>1;--i) {
+          r = r*i;
+     }
+     Calcolatore* t{const_cast<Calcolatore*>(this)};
+     t->cache[n] = r;
+     return r;
+    }
+  }
+  private:
+  std::map<unsigned long ,unsigned long > cache;
+};
+```
+

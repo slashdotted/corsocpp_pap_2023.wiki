@@ -155,7 +155,7 @@ int main() {
 }
 ```
 
-Il codice funziona: quando scriviamo ** luca.prendi_appunti(scrivi_appunti());** viene richiamata la funzione **scrivi_appunti**, che ritorna un oggetto *temporaneo* che viene **copiato** dallo studente **luca** (nel metodo **prendi_appunti**). Il risultato di questa operazione è corretto, visto che alla fine **luca** avrà una copia degli appunti, ma è veramente necessaria questa copia? Cosa succede all'oggetto temporaneo ritornato da **scrivi_appunti** dopo che è stato *utilizzato*?
+Il codice funziona: quando scriviamo **luca.prendi_appunti(scrivi_appunti());** viene richiamata la funzione **scrivi_appunti**, che ritorna un oggetto *temporaneo* che viene **copiato** dallo studente **luca** (nel metodo **prendi_appunti**). Il risultato di questa operazione è corretto, visto che alla fine **luca** avrà una copia degli appunti, ma è veramente necessaria questa copia? Cosa succede all'oggetto temporaneo ritornato da **scrivi_appunti** dopo che è stato *utilizzato*?
 
 Il problema di questo codice è che fa una copia di un oggetto temporaneo che non è realmente necessaria. Una soluzione più efficiente dovrebbe accorgersi che il parametro passato a **prendi_appunti** è un oggetto temporaneo e se possibile evitare la copia.
 

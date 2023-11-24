@@ -173,8 +173,57 @@ LecturerResearcher::LecturerResearcher(
 ```
 
 # Cast
+Il **cast** è l'operazione che converte un tipo in un altro. In C++ esistono diversi tipi di cast. Di seguito studieremo il più importanti.
+Nella programmazione ad oggetti il **cast** esplicito è necessario quando facciamo *downcasting*, ovvero passiamo da un *puntatore* o *riferimento* ad una classe base, verso una classe derivata.
 
 ## static_cast
+Lo **static_cast** è una conversione fatta sulla base delle informazioni disponibili al compilatore. Questo rende lo **static_cast** efficiente (senza alcun costo a runtime), ma soggetto ad alcune limitazioni. Consideriamo il seguente esempio:
+```cpp
+    Employee giacomo{"Giacomo", "DTI", 789};
+    Researcher aldo{"Aldo", "ISIN", 123, "Programming Languages"};
+    Lecturer giovanni{"Giovanni", "ISEA", 456, "Electronics", "Signal Processing"};
+    LecturerResearcher ada{"Ada", "ISIN", 525, "Informatics", "Operating Environments", "Databases", 0.7};
+```
+Benché non sia necessario, possiamo fare *upcasting* (cast verso una classe base) utilizzando **static_cast**. 
+Questo cast permette di convertire dei valori:
+```cpp
+    // upcast
+    Lecturer ada_lecturer = static_cast<Lecturer>(ada); // cast di un valore
+    Lecturer ada_lecturer2 = ada; // cast di un valore
+```
+In questo caso avviene uno *slicing*, visto che il tipo di destinazione è più *piccolo*.
+Possiamo fare *upcasting* anche di riferimenti o puntatori:
+```cpp
+    // upcast
+    Lecturer& ref_ada_lecturer = static_cast<Lecturer&>(ada); // cast di riferimento
+    Lecturer* ptr_ada_lecturer = &ada; // cast di un puntatore
+```
+Più interessante è invece il *downcasting*:
+```cpp
+    // downcast
+    LecturerResearcher& ref_ada = static_cast<LecturerResearcher&>(ref_ada_lecturer);
+    LecturerResearcher* ptr_ada = static_cast<LecturerResearcher*>(ptr_ada_lecturer);
+```
+Attraverso le informazioni disponibili in compilazione, **static_cast** è in grado di impedire alcuni tipi di cast:
+```cpp
+    // cast tra rami (che static_cast mi impedisce di fare)
+    // Researcher& ref_ada_researcher = static_cast<Researcher&>(ref_ada_lecturer);
+    // Researcher* ptr_ada_researcher = static_cast<Researcher*>(ptr_ada_lecturer);
+```
+Purtroppo le sole informazioni disponibili al compilatore non impediscono dei cast non validi:
+```cpp
+    // cast non validi (che static_cast mi PERMETTE di fare)
+    LecturerResearcher& ref_lr_giovanni = static_cast<LecturerResearcher&>(giovanni);
+    LecturerResearcher* prt_lr_giovanni = static_cast<LecturerResearcher*>(&giovanni);
+    std::cout << "Percentuale: " << ref_lr_giovanni.researchpercentage() << '\n';
+```
+Infine, **static_cast** non può fare un *downcast* attraversando una derivazione di tipo **virtual**:
+```cpp
+    // Upcast da researcher a employee
+    Employee* aldo_empl = static_cast<Employee*>(&aldo);
+    // Il downcast attraverso una derivazione virtual non è possibile
+    // Researcher* aldo_research = static_cast<Researcher*>(aldo_empl);
+```
 
 ## dynamic_cast
 

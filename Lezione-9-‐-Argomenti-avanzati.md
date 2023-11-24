@@ -80,3 +80,132 @@ protected:
 };
 ```
 Nella classe in cui voglio permettere l'accesso dichiaro le classi, i metodi o le funzioni che voglio abilitare (con la *signature* corrispondente).
+
+# Move
+
+Una delle priorità del linguaggio C++ è quella di produrre codice eseguibile performante. Una parte delle ottimizzazioni viene fatta direttamente dal compilatore (per esempio quando usiamo **const** o **noexcept**), mentre altre ottimizzazioni possono essere fatte dal programmatore. La **move semantic** è una di queste ottimizzazioni: l'idea è quella di evitare copie inutili di oggetti, e di trasferire l'*ownership* di una risorsa anziché duplicarla.
+
+Facciamo un esempio. Consideriamo la seguente classe **Appunti**:
+```cpp
+struct Appunti {
+
+    Appunti(const std::string& titolo) : m_titolo{new std::string{titolo}} {
+        std::cout << "Construisco Appunti " << *m_titolo << "\n";
+    }
+
+    virtual ~Appunti() {
+        if (m_titolo) {
+            std::cout << "Distruttore Appunti " << *m_titolo << "\n";
+        } else {
+            std::cout << "Distruttore Appunti vuoti"<< "\n";
+        }
+        delete m_titolo;
+    }
+
+    // ***************************************
+    // COPIA
+    // ***************************************
+    // Allocazione di memoria + copia
+    Appunti(const Appunti& o) : m_titolo{new std::string{*o.m_titolo}} {
+        std::cout << "Costruttore di copia di Appunti " << *m_titolo << "\n";
+        sleep(3);
+    }
+
+    Appunti& operator=(const Appunti& a) {
+        // Copia
+        *m_titolo = *a.m_titolo;
+        std::cout << "Operatore di assegnamento di copia di Appunti " << *m_titolo << "\n";
+        sleep(3);
+        return *this;
+    }
+
+private:
+    std::string *m_titolo;
+};
+```
+La classe gestisce un'allocazione di una stringa sullo heap (non sarebbe necessario usare un'allocazione esplicita sullo heap, ma a scopo didattico vogliamo avere a che fare con una risorsa esterna all'oggetto). Per questa allocazione manteniamo un puntatore (**m_titolo**). Per rispettare la regola dei 3, nella classe abbiamo definito, oltre al distruttore, anche un costruttore di copia e un operatore di assegnamento di copia.
+
+Supponiamo adesso che questa classe venga utilizzata da una classe **Studente**:
+```cpp
+struct Studente {
+    void prendi_appunti(const Appunti& a) {
+        m_appunti = a;
+        std::cout << "Ho preso gli appunti (l-value)\n";
+    }
+private:
+    Appunti m_appunti{"Personali"};
+};
+```
+Uno **Studente** può quindi prendere degli appunti (attraverso il metodo con lo stesso nome) e copiarli nell'oggetto **m_appunti**. 
+Con queste definizioni possiamo permettere la creazione di nuovi **Appunti** e di istanze di **Studente**:
+```cpp
+Appunti scrivi_appunti() {
+    Appunti a{"Linguaggi"};
+    return a;
+}
+
+int main() {
+    Studente luca;
+    std::cout << "==============================" << std::endl;
+    luca.prendi_appunti(scrivi_appunti());
+    std::cout << "==============================" << std::endl;
+    Appunti b{"Parallela"};
+    luca.prendi_appunti(b);
+    std::cout << "==============================" << std::endl;
+}
+```
+
+Il codice funziona: quando scriviamo ** luca.prendi_appunti(scrivi_appunti());** viene richiamata la funzione **scrivi_appunti**, che ritorna un oggetto *temporaneo* che viene **copiato** dallo studente **luca** (nel metodo **prendi_appunti**). Il risultato di questa operazione è corretto, visto che alla fine **luca** avrà una copia degli appunti, ma è veramente necessaria questa copia? Cosa succede all'oggetto temporaneo ritornato da **scrivi_appunti** dopo che è stato *utilizzato*?
+
+Il problema di questo codice è che fa una copia di un oggetto temporaneo che non è realmente necessaria. Una soluzione più efficiente dovrebbe accorgersi che il parametro passato a **prendi_appunti** è un oggetto temporaneo e se possibile evitare la copia.
+
+Per riconosce se un oggetto è *temporaneo* oppure no dobbiamo introdurre (o riprendere) il concetto di *r-value reference*. Un valore ritornato da una funzione è una *r-value*, quindi creando un *overload* di **prendi_appunti** che accetta un riferimento a *r-value* possiamo distinguere tra **Appunti** temporanei (*r-value*) o non *temporanei* (*l-value*):
+
+```cpp
+    // nella classe Studente
+    void prendi_appunti(Appunti&& a) {
+        m_appunti = a;
+        std::cout << "Ho preso gli appunti (r-value)\n";
+    }
+```
+Possiamo verificare che nel nostro esempio viene richiamata proprio questa implementazione, ma la copia viene ancora effettuata. Il motivo è che in questo *overload* di **prendi_appunti** la variabile **a** (il parametro del metodo) è una *l-value*, quindi l'assegnamento **m_appunti** causa nuovamente una copia (primo, perché non abbiamo spiegato al compilatore come gestire diversamentte l'assegnamento, secondo perchè **a** NON viene considerato un valore temporaneo). 
+
+Per risolvere questo problema dobbiamo fare due ulteriori modifiche: la prima è quella di introdurre una logica speciale _anche_ in **Appunti** per gestire quello che viene chiamato **move** (*spostamento*, ovvero assegnamento o creazione di un oggetto partendo da una *r-value*).
+
+```cpp
+    // Nella classe Appunti
+
+    // "Rubo" l'allocazione da o
+    Appunti(Appunti&& o) : m_titolo{std::move(o.m_titolo)} {
+        // Invalido il puntatore in o
+        o.m_titolo = nullptr;
+        std::cout << "Costruttore di spostamento di Appunti " << m_titolo << "\n";
+    }
+
+    Appunti& operator=(Appunti&& a) {
+        // Libero la mia allocazione
+        delete m_titolo;
+        // Rubo l'allocazione di a
+        m_titolo = a.m_titolo;
+        a.m_titolo = nullptr;
+        std::cout << "Operatore di assegnamento di spostamento di Appunti " << m_titolo << "\n";
+        return *this;
+    }
+```
+I due nuovi metodi chiamati **costruttore di spostamento** e **operatore di assegnamento di spostamento** e definiscono la logica (alternativa a quella della copia) da utilizzare quando l'*origine* è un valore temporaneo. Quello che viene fatto è **rubare** l'allocazione sullo heap in modo da non dover copiare i dati. L'allocazione dell'oggetto che **subisce** l'assegnamento viene liberata.
+
+La seconda modifica necessaria va fatta nel metodo **prendi_appunti**: per evitare che venga fatta una copia di **a** dobbiamo *produrre* una *r-value* a partire dalla *l-value*, utilizzando **std::move**:
+
+```cpp
+    void prendi_appunti(Appunti&& a) {
+        m_appunti = std::move(a);
+        std::cout << "Ho preso gli appunti (r-value)\n";
+    }
+```
+
+In questo modo l'assegnamento **m_appunti = std::move(a);** utilizzerà l'*overload* proposto dall'operatore di assegnamento di spostamento, evitando la copia degli appunti. Visto che i metodi *originali* per gestire la copia sono ancora presenti la soluzione funziona correttamente anche con *l-values*, per esempio:
+```cpp
+    Appunti b{"Parallela"};
+    luca.prendi_appunti(b); // b viene copiato, perché è una l-value
+```
+

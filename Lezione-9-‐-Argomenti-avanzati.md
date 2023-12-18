@@ -81,7 +81,7 @@ protected:
 ```
 Nella classe in cui voglio permettere l'accesso dichiaro le classi, i metodi o le funzioni che voglio abilitare (con la *signature* corrispondente).
 
-# Move
+# move
 
 Una delle priorità del linguaggio C++ è quella di produrre codice eseguibile performante. Una parte delle ottimizzazioni viene fatta direttamente dal compilatore (per esempio quando usiamo **const** o **noexcept**), mentre altre ottimizzazioni possono essere fatte dal programmatore. La **move semantic** è una di queste ottimizzazioni: l'idea è quella di evitare copie inutili di oggetti, e di trasferire l'*ownership* di una risorsa anziché duplicarla.
 
@@ -266,5 +266,60 @@ void Tupla<T>::scambia() {
 }
 ```
 
+# PIMPL
+
+In C++ la struttura in memoria di un oggetto è determinata dai campi dichiarati dalla classe. Cambiando i campi tipicamente cambia anche la dimensione dell'oggetto. In aggiunta la dichiarazione dei campi privati nella dichiarazione della classe (nell'*header*) espone dei dettagli dell'implementazione e anche dei cambiamenti minimi dell'implementazione possono richiedere una ricompilazione moltre altre parti del programma. Il pattern PIMPL (Private IMPLementation) risolve questo problema spostando i campi privati in una struttura opaca.
+
+Consideriamo questo esempio:
+
+```cpp
+// nel file recorder.h
+#include <vector>
+
+struct Recorder {
+  void memorizza(int x);
+
+private:
+  std::vector<int> m_v;
+};
+```
+
+Chi utilizza **Recorder** includerà il file *recorder.h*, per questo motivo se cambio un dettaglio dell'implementazione come la tipologia di container da **vector** a **list** tutte le altre parti del programma che hanno incluso *recorder.h* dovranno essere ricompilate.
+
+Per implementare il pattern PIMPL dichiaro un puntatore a una struttura opaca nell'header e definisco la struttura nel file *.cpp*. Per semplificare la gestione della memoria e non incorrere nel problema della copia il puntatore utilizzato è di tipo *intelligente*, come **unique_ptr**:
 
 
+```cpp
+// nel file recorder.h
+#include <memory>
+
+struct Recorder {
+  Recorder();
+  ~Recorder();
+  void memorizza(int x);
+
+private:
+  struct pimpl;
+  std::unique_ptr<pimpl> m_pimpl;
+};
+```
+
+```cpp
+// nel file recorder.cpp
+#include "recorder.h"
+#include <vector>
+
+struct Recorder::pimpl {
+   std::vector<int> m_v;
+};
+
+Recorder::Recorder() : m_pimpl{std::make_unique<pimpl>()} {}
+
+Recorder::~Recorder() = default; // necessario per unique_ptr
+
+void Recorder::memorizza(int x) {
+  m_pimpl->m_v.push_back(x);
+}
+```
+
+# lambda

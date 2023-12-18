@@ -323,3 +323,45 @@ void Recorder::memorizza(int x) {
 ```
 
 # lambda
+
+In C++ è possibile fare l'overloading del metodo **()** e permettere l'utilizzo di un oggetto come funzione. Ad esempio:
+
+```cpp
+#include <iostream>
+#include <typeinfo>
+using namespace std;
+
+template <typename T>
+class Comparator
+{
+public:
+   Comparator(const T& val) : m_val{val} {};
+   bool operator()(const T& x) { return x == m_val; }
+private:
+   const T m_val;
+};
+int main() {
+   Comparator<int> equal_to_ten{10};
+   std::cout << std::boolalpha << equal_to_ten(10) << ", " << equal_to_ten(13) << std::endl;
+}
+```
+
+L'istanza di **Comparator** oltre ad essere richiamata come funzione può anche memorizzare dei valori (in questo caso **m_val**). Per ottenere qualcosa di simile, da C++ 11 è possibile dichiarare delle funzioni anonime, chiamate **lambda**:
+
+```cpp
+auto equal_to_ten = [] (int i) { return i == 10;};
+```
+La sintassi generale di una lambda è:
+```cpp
+[ capture-list ] ( params ) -> tiporitorno { body }
+```
+Il tipo di ritorno può essere omesso. Se la lambda dipende da variabili esterne è necessario indicare come catturarle nella *capture-list*. Con **&** catturiamo tutto per riferimento, con **=** tutto per valore. Con **&nomevar** possiamo catturare una variabile specifica per riferimento, mentre **nomevar** indica che la variabile è catturata per valore.
+
+```cpp
+int x {10};
+int y {10};
+
+auto equal_by_reference = [&] (int i) { return i == x;};
+auto equal_by_value = [=] (int i) { return i == x;};
+auto equal_by_value_ref = [=,&y] (int i) { return x == y && i == x;};
+```

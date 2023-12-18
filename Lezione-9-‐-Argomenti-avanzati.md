@@ -208,4 +208,63 @@ In questo modo l'assegnamento **m_appunti = std::move(a);** utilizzerà l'*overl
     Appunti b{"Parallela"};
     luca.prendi_appunti(b); // b viene copiato, perché è una l-value
 ```
+# template
+
+I template permettono la definizione di tipi o algoritmi generici. Un esempio concreto di classi *template* sono i container della libreria standard. A partire da un tipo *non-template* possiamo facilmente rendere il nostro codice *generico*. Consideriamo il seguente codice:
+
+```cpp
+struct Tupla {
+  int a;
+  int b;
+
+  void scambia() {
+    auto temp{a};
+    a = b;
+    b = temp;
+  }
+};
+```
+
+La funzionalità della classe **Tupla** può essere resa generica aggiungendo le seguenti dichiarazioni:
+
+```cpp
+template<typename T>
+struct Tupla {
+  T a;
+  T b;
+
+  void scambia() {
+    auto temp{a};
+    a = b;
+    b = temp;
+  }
+};
+```
+
+Nell'esempio usiamo **T** come parametro del template (rappresenta un tipo generico). Per istanziare il template con un tipo specifico possiamo scrivere:
+
+```cpp
+Tupla<int> t;
+Tupla<double> k;
+```
+I template vengono istanziati *al volo*, in base al tipo specifico che viene sostitutito al tipo generico (negli esempi *int* oppure *double* si sostituiscono a *T*). Per questo motivo non possiamo normalmente separare l'implementazione in un file **.cpp**. Possiamo però implementare i metodi fuori dalla classe, avendo l'accortezza di ripetere l'intestazione del template prima di ogni metodo:
+
+```cpp
+template<typename T>
+struct Tupla {
+  T a;
+  T b;
+
+  void scambia();
+};
+
+template<typename T>
+void Tupla<T>::scambia() {
+    auto temp{a};
+    a = b;
+    b = temp;
+}
+```
+
+
 
